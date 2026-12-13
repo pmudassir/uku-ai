@@ -1,0 +1,57 @@
+:root {
+  /* Warm paper and ink, one wood accent. Green = heard correctly, amber = try again. No red for mistakes. */
+  --paper: #f6f1e8;
+  --surface: #fffdf9;
+  --surface-2: #efe7da;
+  --ink: #2b2620;
+  --ink-2: #6b6157;
+  --ink-3: #978b7d;
+  --line: #e3d8c7;
+  --accent: #a85a24;
+  --accent-hover: #8f4a1b;
+  --accent-ink: #fffaf3;
+  --accent-soft: #f3e2cf;
+  --good: #2f7a57;
+  --good-soft: #dcefe4;
+  --try: #a8701a;
+  --try-soft: #f7e9cf;
+  --info-soft: #e6ecf0;
+  --fret: #c9bba6;
+  --string: #8b7d6c;
+  --dot: #2b2620;
+
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-ui: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --tap: 48px;
+  --space: 16px;
+  --content: 760px;
+  --nav-h: 68px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1c1915;
+    --surface: #26221d;
+    --surface-2: #302a24;
+    --ink: #f2ebe0;
+    --ink-2: #b9ad9e;
+    --ink-3: #8a7f72;
+    --line: #3b352e;
+    --accent: #d98a4e;
+    --accent-hover: #e89c62;
+    --accent-ink: #1c1915;
+    --accent-soft: #3d2c1f;
+    --good: #6cc49a;
+    --good-soft: #1f3a2d;
+    --try: #e0ad5a;
+    --try-soft: #3b2f1c;
+    --info-soft: #262d33;
+    --fret: #5a5046;
+    --string: #a09282;
+    --dot: #f2ebe0;
+  }
+}
