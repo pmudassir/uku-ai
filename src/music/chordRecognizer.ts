@@ -21,6 +21,8 @@ export const THRESHOLDS = {
   partial: 0.75,
   /** A voicing note quieter than this fraction of the loudest one counts as not ringing. */
   presence: 0.12,
+  /** …and quieter than this (≈ −12 dB) counts as too quiet (e.g. a half-muted or unstrummed string). */
+  weak: 0.25,
   /** A pitch class this strong in the input but absent from the template counts as extra. */
   extra: 0.34,
 } as const;
@@ -52,6 +54,8 @@ function templateFromNotes(midis: readonly number[]): Float64Array {
 interface Candidate {
   name: string;
   template: Float64Array;
+  /** Pitch classes the chord is made of. */
+  pcs: readonly number[];
 }
 
 const cache = new Map<TuningId, Candidate[]>();
@@ -68,7 +72,7 @@ function candidates(tuning: TuningId): Candidate[] {
       const notes = shape
         ? soundingNotes(shape, tuning).filter((n): n is number => n !== null)
         : INTERVALS[quality].map((i) => 60 + ((root + i) % 12));
-      list.push({ name, template: templateFromNotes(notes) });
+      list.push({ name, template: templateFromNotes(notes), pcs: [...new Set(notes.map(pitchClass))] });
     }
   }
   cache.set(tuning, list);
@@ -110,6 +114,10 @@ export interface Recognition {
   runnerUp: Scored;
   /** Pitch classes of the expected chord that aren't ringing. Audio-only: says nothing about fingers. */
   missing: string[];
+  /** Pitch classes of the expected chord that ring, but far too quietly. */
+  weak: string[];
+  /** Every note of the best-matching chord is actually present: a genuinely different chord was played. */
+  bestComplete: boolean;
   /** Pitch classes clearly present that don't belong to the expected chord. */
   extra: string[];
   /** 0..1, how far above thresholds the decision was (an estimate, not a probability). */
@@ -184,6 +192,16 @@ export function recognize(spec: Float32Array, expected: ChordId, tuning: TuningI
   const missing = [...byPc]
     .filter(([, v]) => v < THRESHOLDS.presence * loudest)
     .map(([pc]) => pcName(pc));
+  // Only where open/low-fret fundamentals live (G3–D5): overtones above, like a C string's G5, aren't played notes.
+  const present = (pc: number) => {
+    let v = 0;
+    for (let m = 55; m <= 74; m++) if (pitchClass(m) === pc) v = Math.max(v, spec[specIndex(m)] ?? 0);
+    return v >= THRESHOLDS.presence * loudest;
+  };
+  const bestComplete = candidates(tuning).find((c) => c.name === best.name)!.pcs.every(present);
+  const weak = [...byPc]
+    .filter(([, v]) => v >= THRESHOLDS.presence * loudest && v < THRESHOLDS.weak * loudest)
+    .map(([pc]) => pcName(pc));
   const extra = [...chroma]
     .map((v, pc) => ({ v, pc }))
     .filter(({ v, pc }) => v > THRESHOLDS.extra && expectedTemplate[pc]! < 0.1)
@@ -203,5 +221,5 @@ export function recognize(spec: Float32Array, expected: ChordId, tuning: TuningI
     verdict = 'partial';
   }
   const strings = cents ? readStrings(spec, cents, soundingNotes(shape, tuning), shape.frets, tuning, loudest) : [];
-  return { verdict, expected, expectedScore, best, runnerUp, missing, extra, confidence, strings };
+  return { verdict, expected, expectedScore, best, runnerUp, missing, weak, bestComplete, extra, confidence, strings };
 }

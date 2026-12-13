@@ -109,7 +109,7 @@ import type { Recognition } from '../src/music/chordRecognizer';
 describe('chord feedback copy', () => {
   const rec = (r: Partial<Recognition>): Recognition => ({
     verdict: 'correct', expected: 'G', expectedScore: 0.95, best: { name: 'G', score: 0.95 }, runnerUp: { name: 'G7', score: 0.8 },
-    missing: [], extra: [], confidence: 1, strings: [], ...r,
+    missing: [], weak: [], bestComplete: true, extra: [], confidence: 1, strings: [], ...r,
   });
   it('praises a clean chord', () => {
     expect(chordFeedback({ kind: 'heard', rec: rec({}), at: 0 }, 'standard').headline).toBe('Excellent! That’s a clean G major.');

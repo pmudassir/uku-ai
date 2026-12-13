@@ -45,6 +45,12 @@ describe('chord recognition', () => {
     expect(verdict(judge(gain(strumOf('G'), db), 'G'))).toBe('correct');
   });
 
+  it('a full, different chord still gets "sounded like" (G played when Em expected)', () => {
+    const out = judge(strumOf('G'), 'Em');
+    if (out[0]?.kind !== 'heard') throw new Error('not heard');
+    expect(out[0].rec.bestComplete).toBe(true);
+    expect(chordFeedback(out[0], 'standard').headline).toBe('Not quite. That sounded like G.');
+  });
   it('says a C is not a G, and names what it heard', () => {
     const out = judge(strumOf('C'), 'G');
     expect(out[0]?.kind).toBe('heard');
@@ -160,5 +166,22 @@ describe('out-of-tune strings (real ukuleles are rarely perfectly in tune)', () 
     const fb = chordFeedback(out[0], 'standard');
     expect(fb.headline).toMatch(/^Your (G or A|A or G) string sounds \d+¢ flat$/);
     expect(fb.hint).toMatch(/Both play A4/);
+  });
+});
+
+describe('a quiet chord note gets named, not just "sounded like X" (learner Am clip, 13 Dec)', () => {
+  it('Am with the A note ~18 dB too quiet says the A note is quiet and where it comes from', () => {
+    const sig = new Float32Array(SR * 1.5);
+    const rand = seededRandom(5);
+    // G string fret 2 (A4) and open A (A4) half-muted; C4 and E4 full.
+    const levels = [0.07, 1, 1, 0.07]; // two A strings sum to ≈ −17 dB, like the clip
+    notesOf('Am').forEach((m, i) => mixPluck(sig, Math.round((0.3 + i * 0.015) * SR), midiToFreq(m!), SR, { gain: 0.18 * levels[i]!, decaySec: 1.6, brightness: 0.3 }, rand));
+    const out = judge(addNoise(sig, 0.002), 'Am');
+    if (out[0]?.kind !== 'heard') throw new Error('not heard');
+    expect(out[0].rec.verdict).not.toBe('correct');
+    const fb = chordFeedback(out[0], 'standard');
+    expect(fb.headline).toMatch(/^Almost! (I can’t hear the A note\.|The A note is too quiet\.)$/);
+    expect(fb.hint).toMatch(/G string \(fret 2\) and A string \(open\)/);
+    expect(fb.strings).toEqual([0, 3]);
   });
 });

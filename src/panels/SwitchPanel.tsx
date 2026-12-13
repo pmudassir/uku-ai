@@ -6,6 +6,7 @@ import { ChordDiagram } from '../components/ChordDiagram';
 import { LevelMeter } from '../components/LevelMeter';
 import { MicGate } from '../components/MicGate';
 import { PracticeFeedback } from '../components/PracticeFeedback';
+import type { Recognition } from '../music/chordRecognizer';
 import { type ChordId, getChord } from '../music/chords';
 import { chordFeedback } from '../practice/feedback';
 import {
@@ -182,7 +183,7 @@ function TimedSwitch({ pair }: { pair: readonly [ChordId, ChordId] }) {
             <li key={i} className="list-row">
               <span className="tabular muted" style={{ width: 52 }}>Bar {i + 1}</span>
               <b style={{ width: 40 }}>{b.chord}</b>
-              <span className="grow" style={{ flex: 1 }}>{b.rec?.verdict === 'correct' ? 'Clean chord' : b.rec ? (b.rec.verdict === 'different' ? `Sounded like ${b.rec.best.name}` : 'Not clear yet') : 'Silent'}</span>
+              <span className="grow" style={{ flex: 1 }}>{barLabel(b.rec)}</span>
               <span className={`tag ${b.clean ? 'good' : 'try'}`}>{b.beatsHit}/{BEATS_PER_BAR} beats</span>
             </li>
           ))}
@@ -192,4 +193,13 @@ function TimedSwitch({ pair }: { pair: readonly [ChordId, ChordId] }) {
       <LevelMeter />
     </div>
   );
+}
+
+function barLabel(rec: Recognition | null): string {
+  if (!rec) return 'Silent';
+  if (rec.verdict === 'correct') return 'Clean chord';
+  if (rec.verdict === 'different' && rec.bestComplete) return `Sounded like ${rec.best.name}`;
+  if (rec.missing.length) return `${rec.missing.join(', ')} note missing`;
+  if (rec.weak.length) return `${rec.weak.join(', ')} note too quiet`;
+  return rec.verdict === 'different' ? `Sounded like ${rec.best.name}` : 'Not clear yet';
 }

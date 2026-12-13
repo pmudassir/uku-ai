@@ -47,6 +47,23 @@ export function chordFeedback(outcome: StrumOutcome | null, tuning: TuningId): F
       tuneFirst: true,
     };
   }
+  // A note of the chord is missing or barely audible: say which, and where it comes from. This is
+  // the most useful thing to hear even when the result "sounded like" another chord (e.g. Am
+  // without its A is just C + E).
+  const quiet = rec.missing.length ? rec.missing : rec.weak;
+  const playedOtherChord = rec.verdict === 'different' && rec.bestComplete;
+  if (rec.verdict !== 'correct' && quiet.length && !playedOtherChord) {
+    const notes = soundingNotes(chord, tuning);
+    const strings = notes.flatMap((m, i) => (m !== null && quiet.includes(pcName(pitchClass(m))) ? [i] : []));
+    const where = strings.map((i) => `${TUNINGS[tuning].strings[i]!.name} string (${chord.frets[i] ? `fret ${chord.frets[i]}` : 'open'})`);
+    const heardAs = rec.verdict === 'different' ? `Right now it sounds like ${rec.best.name}. ` : '';
+    return {
+      tone: 'try',
+      headline: rec.missing.length ? `Almost! I can’t hear the ${list(quiet)} note.` : `Almost! The ${list(quiet)} note is too quiet.`,
+      hint: `${heardAs}It comes from your ${list(where)}. Make sure your strum reaches all four strings and nothing is resting on them, then pluck each one on its own: it should ring clearly, not thud.`,
+      strings,
+    };
+  }
   switch (rec.verdict) {
     case 'correct':
       if (worst) {
