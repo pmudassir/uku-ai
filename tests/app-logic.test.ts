@@ -130,6 +130,28 @@ describe('song library', () => {
   });
 });
 
+import { CHORDS } from '../src/music/chords';
+import { fingersUsed } from '../src/components/FingerLegend';
+
+describe('finger colours', () => {
+  it('every fretted string names a finger 1–4 and open strings name none', () => {
+    for (const c of CHORDS) {
+      c.frets.forEach((f, i) => {
+        if (f > 0) expect(c.fingers[i], `${c.id} string ${i}`).toBeGreaterThanOrEqual(1);
+        else expect(c.fingers[i], `${c.id} string ${i}`).toBe(0);
+        expect(c.fingers[i]).toBeLessThanOrEqual(4);
+      });
+    }
+  });
+  it('the legend lists only the fingers the chords use', () => {
+    const g = CHORDS.find((c) => c.id === 'G')!;
+    const c = CHORDS.find((x) => x.id === 'C')!;
+    expect(fingersUsed([c])).toEqual([3]);
+    expect(fingersUsed([g])).toEqual([1, 2, 3]);
+    expect(fingersUsed([])).toEqual([]);
+  });
+});
+
 import { chordFeedback } from '../src/practice/feedback';
 import type { Recognition } from '../src/music/chordRecognizer';
 

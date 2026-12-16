@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { SONGS, getSong } from '../content/songs';
 import { ChordDiagram } from '../components/ChordDiagram';
+import { FingerLegend } from '../components/FingerLegend';
 import { ChevronIcon } from '../components/Icons';
 import { chordsInSheet, parseSheetLine } from '../music/chordSheet';
 import { getChord } from '../music/chords';
@@ -64,7 +65,10 @@ export function SongScreen() {
       </div>
 
       <section className="panel">
-        <h3 style={{ marginBottom: 12 }}>Chords in this song</h3>
+        <h3 style={{ marginBottom: 8 }}>Chords in this song</h3>
+        <div style={{ marginBottom: 12 }}>
+          <FingerLegend chords={chords.flatMap((c) => getChord(c) ?? [])} />
+        </div>
         <div className="row" style={{ '--gap': '20px', alignItems: 'flex-start' } as React.CSSProperties}>
           {chords.map((c) => {
             const shape = getChord(c);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveEngine, usePracticeTimer } from '../audio/hooks';
 import { playStrum } from '../audio/playback';
+import { FingerLegend } from '../components/FingerLegend';
 import { ChordDiagram, type DiagramView } from '../components/ChordDiagram';
 import { SpeakerIcon } from '../components/Icons';
 import { LevelMeter } from '../components/LevelMeter';
@@ -29,6 +30,7 @@ export function DiagramWithToggle({ chordId, highlight = [] }: { chordId: ChordI
   return (
     <div className="diagram-wrap">
       <ChordDiagram chord={chord} tuning={settings.tuning} view={view} leftHanded={settings.leftHanded} size="lg" highlight={highlight} />
+      <FingerLegend chords={[chord]} />
       <div className="row" style={{ justifyContent: 'center' }}>
         <div className="chips" role="group" aria-label="Diagram view">
           <button type="button" className="chip" aria-pressed={view === 'chart'} onClick={() => setView('chart')}>Chord chart</button>

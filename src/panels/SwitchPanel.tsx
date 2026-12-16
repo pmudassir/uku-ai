@@ -3,6 +3,7 @@ import { resumeAudio } from '../audio/context';
 import { estimatedLatencySec, useClockIndex, useLiveEngine, usePracticeTimer } from '../audio/hooks';
 import { Metronome } from '../audio/metronome';
 import { ChordDiagram } from '../components/ChordDiagram';
+import { FingerLegend } from '../components/FingerLegend';
 import { LevelMeter } from '../components/LevelMeter';
 import { MicGate } from '../components/MicGate';
 import { PracticeFeedback } from '../components/PracticeFeedback';
@@ -37,6 +38,7 @@ export function SwitchPanel({ pair, onProgress }: { pair: readonly [ChordId, Cho
 function PairDiagrams({ pair, active }: { pair: readonly [ChordId, ChordId]; active: 0 | 1 | null }) {
   const { settings } = useProgress();
   return (
+    <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
     <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr' }}>
       {pair.map((id, i) => (
         <div key={id} className="panel tight" style={{ display: 'grid', justifyItems: 'center', gap: 6, borderColor: active === i ? 'var(--accent)' : undefined, borderWidth: active === i ? 2 : 1 }}>
@@ -44,6 +46,8 @@ function PairDiagrams({ pair, active }: { pair: readonly [ChordId, ChordId]; act
           <ChordDiagram chord={getChord(id)!} tuning={settings.tuning} leftHanded={settings.leftHanded} size="sm" />
         </div>
       ))}
+    </div>
+    <FingerLegend chords={pair.map((id) => getChord(id)!)} />
     </div>
   );
 }

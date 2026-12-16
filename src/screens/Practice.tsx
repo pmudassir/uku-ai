@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChordDiagram } from '../components/ChordDiagram';
+import { FingerLegend } from '../components/FingerLegend';
 import { ChevronIcon, ChordIcon, StrumIcon, SwitchIcon, TunerIcon } from '../components/Icons';
 import { CHORDS, CHORD_IDS, type ChordId, getChord } from '../music/chords';
 import { getPattern } from '../music/strumPatterns';
@@ -55,6 +56,9 @@ export function ChordsScreen() {
   return (
     <div>
       <PageHead title="Chords" sub="Tap a chord to see it, hear it, and practise it with the mic." back={{ to: '/practice', label: 'Practice' }} />
+      <div style={{ marginBottom: 16 }}>
+        <FingerLegend chords={CHORDS} />
+      </div>
       <div className="grid-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
         {CHORDS.map((c) => {
           const s = chordStats(d, c.id);

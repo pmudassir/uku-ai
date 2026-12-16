@@ -1,5 +1,6 @@
 import type { ChordShape } from '../music/chords';
 import { TUNINGS, type TuningId } from '../music/tuning';
+import { FINGER_NAMES } from './FingerLegend';
 
 export type DiagramView = 'chart' | 'held';
 
@@ -27,7 +28,7 @@ export function ChordDiagram({ chord, tuning, view = 'chart', leftHanded = false
   const label = `${chord.name} chord diagram: ${strings
     .map((s, i) => {
       const f = chord.frets[i]!;
-      return f < 0 ? `${s.name} string not played` : f === 0 ? `${s.name} string open` : `${s.name} string fret ${f}, finger ${chord.fingers[i]}`;
+      return f < 0 ? `${s.name} string not played` : f === 0 ? `${s.name} string open` : `${s.name} string fret ${f}, ${FINGER_NAMES[chord.fingers[i]!]?.toLowerCase() ?? ''} finger (${chord.fingers[i]})`;
     })
     .join('; ')}`;
 
@@ -71,7 +72,16 @@ export function ChordDiagram({ chord, tuning, view = 'chart', leftHanded = false
         ))}
         {chord.frets.map((f, i) =>
           f > 0 ? (
-            <circle key={i} cx={sx(i)} cy={fy(f) - fretH / 2} r={12} fill={highlight.includes(i) ? 'var(--try)' : 'var(--dot)'} />
+            <circle
+              key={i}
+              cx={sx(i)}
+              cy={fy(f) - fretH / 2}
+              r={12}
+              fill={`var(--finger-${chord.fingers[i]}, var(--dot))`}
+              // A string we didn't hear gets a ring, so the finger colour stays visible.
+              stroke={highlight.includes(i) ? 'var(--try)' : 'none'}
+              strokeWidth={4}
+            />
           ) : null,
         )}
       </g>
@@ -79,7 +89,7 @@ export function ChordDiagram({ chord, tuning, view = 'chart', leftHanded = false
       {chord.frets.map((f, i) => {
         if (f > 0 && showText) {
           const [x, y] = place(sx(i), fy(f) - fretH / 2);
-          return <text key={`n${i}`} x={x} y={y + 5} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--paper)">{chord.fingers[i]}</text>;
+          return <text key={`n${i}`} x={x} y={y + 5} textAnchor="middle" fontSize={14} fontWeight={700} fill="#fff">{chord.fingers[i]}</text>;
         }
         if (f <= 0) {
           const [x, y] = place(sx(i), pad.top - 15);

@@ -64,3 +64,8 @@ div.string-chip { cursor: default; }
 
 /* Diagram toggle */
 .diagram-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+/* Finger colour key for chord diagrams */
+.finger-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--ink-2); }
+.finger-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.finger-dot { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; }
