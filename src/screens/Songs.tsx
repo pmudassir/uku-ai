@@ -4,6 +4,7 @@ import { ChordDiagram } from '../components/ChordDiagram';
 import { ChevronIcon } from '../components/Icons';
 import { chordsInSheet, parseSheetLine } from '../music/chordSheet';
 import { getChord } from '../music/chords';
+import { MyLyricsPanel } from '../panels/MyLyricsPanel';
 import { useProgress } from '../progress/store';
 import { PageHead, useTrackActivity } from './common';
 import { NotFound } from './NotFound';
@@ -78,7 +79,7 @@ export function SongScreen() {
         <h2>{hasLyrics ? 'Chords and lyrics' : 'Chord chart'}</h2>
         {!hasLyrics && (
           <p className="small muted" style={{ marginTop: 4 }}>
-            Each chord is one bar unless the strum note says otherwise. Lyrics aren’t included (they’re copyrighted), so sing along from memory or with the recording.
+            Each chord is one bar unless the strum note says otherwise. Add your own lyrics below to sing along.
           </p>
         )}
         <div className="panel sheet" style={{ marginTop: 12 }}>
@@ -107,6 +108,15 @@ export function SongScreen() {
           })}
         </div>
       </section>
+
+      {!hasLyrics && (
+        <section className="section">
+          <h2>Your lyrics</h2>
+          <div className="panel" style={{ marginTop: 12 }}>
+            <MyLyricsPanel key={song.id} songId={song.id} />
+          </div>
+        </section>
+      )}
 
       <section className="section panel stack">
         <h3>Get the changes smooth first</h3>

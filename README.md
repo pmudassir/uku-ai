@@ -63,7 +63,7 @@ mic ─ getUserMedia (echo cancel / noise suppression / AGC off)
 - Recognition thresholds were tuned on synthesized strums (95–100% hit rate, 0 false "correct" across
   1,800 wrong-chord checks). **They have not yet been validated on real ukuleles.** Record clips and
   run `pnpm eval:audio`.
-- Songs: two public-domain songs with lyrics, plus six popular songs as chord charts only (lyrics are
-  copyrighted, so they aren't shipped). Charts are arranged from published progressions in uke-friendly
-  shapes; live play-along, capo and transpose are still to come.
+- Songs: two public-domain songs with lyrics, plus nine popular songs as chord charts. Copyrighted lyrics
+  aren't shipped; learners can paste their own, which stay in that browser's localStorage. Charts are
+  arranged from published progressions in uke-friendly shapes; live play-along and transpose are still to come.
 - No AI assistant, accounts or camera finger-checking yet (Phases 3–4).
