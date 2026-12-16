@@ -111,7 +111,12 @@ export function SongScreen() {
 
       <section className="section">
         <h2>{hasLyrics ? 'Chords and lyrics' : 'Chord chart'}</h2>
-        {!hasLyrics && (
+        {hasLyrics ? (
+          <p className="small muted" style={{ marginTop: 4 }}>
+            Switch to a chord on the word under it, then keep strumming that chord until the next chord name, even onto the next line.
+            The underline shows how long each chord lasts. Words before a line’s first chord are still on the previous chord.
+          </p>
+        ) : (
           <p className="small muted" style={{ marginTop: 4 }}>
             Each chord is one bar unless the strum note says otherwise. Add your own lyrics below to sing along.
           </p>
@@ -134,7 +139,8 @@ export function SongScreen() {
                 {segs.map((seg, j) => (
                   <span className="sheet-seg" key={j}>
                     <span className="sheet-chord">{seg.chord ?? ''}</span>
-                    <span>{seg.text || ' '}</span>
+                    {/* Underline = how long this chord lasts; alternating tints keep neighbouring chords apart. */}
+                    <span className={seg.chord ? `sheet-span tint-${segs.slice(0, j).filter((x) => x.chord).length % 2}` : undefined}>{seg.text || ' '}</span>
                   </span>
                 ))}
               </div>
