@@ -5,6 +5,8 @@ for (const [path, heading] of [
   ['/learn', 'Learn'],
   ['/songs', 'Songs'],
   ['/songs/twinkle', 'Twinkle Twinkle Little Star'],
+  ['/songs/perfect', 'Perfect'],
+  ['/songs/arz-kiya-hai', 'Arz Kiya Hai'],
   ['/practice', 'Practice'],
   ['/practice/chords', 'Chords'],
   ['/practice/strum', 'Strumming'],

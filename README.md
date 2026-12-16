@@ -44,7 +44,7 @@ mic ─ getUserMedia (echo cancel / noise suppression / AGC off)
 | `src/practice` | Pure engines that turn analysis frames into feedback |
 | `src/audio` | Browser-only: mic engine, worklet, metronome, playback, React hooks |
 | `src/panels`, `src/screens`, `src/components` | UI |
-| `src/content` | Lessons and public-domain songs |
+| `src/content` | Lessons and songs |
 | `src/progress` | Validated `localStorage` store and derived stats |
 
 ### Honesty rules built into the engine
@@ -63,6 +63,7 @@ mic ─ getUserMedia (echo cancel / noise suppression / AGC off)
 - Recognition thresholds were tuned on synthesized strums (95–100% hit rate, 0 false "correct" across
   1,800 wrong-chord checks). **They have not yet been validated on real ukuleles.** Record clips and
   run `pnpm eval:audio`.
-- Songs: three public-domain songs ship. Popular songs need licensed or user-supplied chord sheets
-  (Phase 2), along with song mode, capo and transpose.
+- Songs: two public-domain songs with lyrics, plus six popular songs as chord charts only (lyrics are
+  copyrighted, so they aren't shipped). Charts are arranged from published progressions in uke-friendly
+  shapes; live play-along, capo and transpose are still to come.
 - No AI assistant, accounts or camera finger-checking yet (Phases 3–4).

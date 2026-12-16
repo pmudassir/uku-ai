@@ -103,6 +103,26 @@ describe('chord sheet', () => {
   });
 });
 
+import { SONGS } from '../src/content/songs';
+import { getChord } from '../src/music/chords';
+
+describe('song library', () => {
+  it('has unique ids and only chords the app can teach and hear', () => {
+    expect(new Set(SONGS.map((s) => s.id)).size).toBe(SONGS.length);
+    for (const s of SONGS) {
+      const chords = chordsInSheet(s.lines);
+      expect(chords.length, s.id).toBeGreaterThan(0);
+      for (const c of [...chords, ...s.drill]) expect(getChord(c), `${s.id}: ${c}`).toBeDefined();
+      for (const c of s.drill) expect(chords, `${s.id} drill`).toContain(c);
+    }
+  });
+  it('ships Perfect in G shapes with a capo-1 note', () => {
+    const perfect = SONGS.find((s) => s.id === 'perfect')!;
+    expect(chordsInSheet(perfect.lines)).toEqual(['G', 'Em', 'C', 'D']);
+    expect(perfect.capo).toBe(1);
+  });
+});
+
 import { chordFeedback } from '../src/practice/feedback';
 import type { Recognition } from '../src/music/chordRecognizer';
 

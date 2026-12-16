@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { PHASE2_SONGS, SONGS, getSong } from '../content/songs';
+import { SONGS, getSong } from '../content/songs';
 import { ChordDiagram } from '../components/ChordDiagram';
 import { ChevronIcon } from '../components/Icons';
 import { chordsInSheet, parseSheetLine } from '../music/chordSheet';
@@ -11,7 +11,7 @@ import { NotFound } from './NotFound';
 export function Songs() {
   return (
     <div>
-      <PageHead title="Songs" sub="Simple songs with real chord charts. Each uses chords from the Learn path." />
+      <PageHead title="Songs" sub="Real chord charts. Every song uses only chords from the Learn path." />
       <ul className="list">
         {SONGS.map((s) => (
           <li key={s.id}>
@@ -28,22 +28,13 @@ export function Songs() {
         ))}
       </ul>
 
-      <section className="section">
-        <h2>Coming next</h2>
-        <p className="muted" style={{ marginBottom: 12 }}>
-          These popular songs need licensed chord charts, or one you enter yourself. They arrive with song mode in the next phase. We don’t copy lyrics or chords from other websites.
-        </p>
-        <ul className="list">
-          {PHASE2_SONGS.map((s) => (
-            <li key={s.title} className="list-row">
-              <span style={{ flex: 1 }}>{s.title} <span className="muted">· {s.artist}</span></span>
-              <span className="tag">Phase 2</span>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
+}
+
+/** A bar line like "[G] [Em] [C] [D] ×2": chords plus, at most, a repeat mark. */
+function isChordOnly(line: string): boolean {
+  return line.includes('[') && !/[A-Za-z]/.test(line.replace(/\[[^\]]*\]/g, ''));
 }
 
 export function SongScreen() {
@@ -54,6 +45,7 @@ export function SongScreen() {
   if (!song) return <NotFound />;
   const chords = chordsInSheet(song.lines);
   const [a, b] = song.drill;
+  const hasLyrics = song.lines.some((l) => !l.startsWith('# ') && !isChordOnly(l));
 
   return (
     <div>
@@ -62,7 +54,7 @@ export function SongScreen() {
         <span className="tag">{song.difficulty}</span>
         <span className="tag">{song.timeSignature} time</span>
         <span className="tag">~{song.bpm} BPM</span>
-        <span className="tag">No capo · standard tuning</span>
+        <span className="tag">{song.capo ? `Capo ${song.capo} to match the record (optional)` : 'No capo'} · standard tuning</span>
       </div>
 
       <section className="panel">
@@ -83,18 +75,36 @@ export function SongScreen() {
       </section>
 
       <section className="section">
-        <h2>Chords and lyrics</h2>
+        <h2>{hasLyrics ? 'Chords and lyrics' : 'Chord chart'}</h2>
+        {!hasLyrics && (
+          <p className="small muted" style={{ marginTop: 4 }}>
+            Each chord is one bar unless the strum note says otherwise. Lyrics aren’t included (they’re copyrighted), so sing along from memory or with the recording.
+          </p>
+        )}
         <div className="panel sheet" style={{ marginTop: 12 }}>
-          {song.lines.map((line, i) => (
-            <div className="sheet-line" key={i}>
-              {parseSheetLine(line).map((seg, j) => (
-                <span className="sheet-seg" key={j}>
-                  <span className="sheet-chord">{seg.chord ?? ''}</span>
-                  <span>{seg.text || ' '}</span>
-                </span>
-              ))}
-            </div>
-          ))}
+          {song.lines.map((line, i) => {
+            if (line.startsWith('# ')) return <h3 className="sheet-section" key={i}>{line.slice(2)}</h3>;
+            const segs = parseSheetLine(line);
+            if (isChordOnly(line)) {
+              const repeat = line.replace(/\[[^\]]*\]/g, '').trim();
+              return (
+                <div className="sheet-bars" key={i}>
+                  {segs.filter((seg) => seg.chord).map((seg, j) => <span className="sheet-bar" key={j}>{seg.chord}</span>)}
+                  {repeat && <span className="sheet-repeat">{repeat}</span>}
+                </div>
+              );
+            }
+            return (
+              <div className="sheet-line" key={i}>
+                {segs.map((seg, j) => (
+                  <span className="sheet-seg" key={j}>
+                    <span className="sheet-chord">{seg.chord ?? ''}</span>
+                    <span>{seg.text || ' '}</span>
+                  </span>
+                ))}
+              </div>
+            );
+          })}
         </div>
       </section>
 

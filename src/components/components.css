@@ -51,6 +51,11 @@ div.string-chip { cursor: default; }
 .sheet { font-size: 19px; line-height: 1.3; }
 .sheet-line { display: flex; flex-wrap: wrap; align-items: flex-end; margin-bottom: 14px; }
 .sheet-seg { display: inline-flex; flex-direction: column; white-space: pre; }
+.sheet-section { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); margin: 18px 0 6px; }
+.sheet-section:first-child { margin-top: 0; }
+.sheet-bars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.sheet-bar { min-width: 52px; padding: 6px 10px; border-left: 2px solid var(--line); font-weight: 750; color: var(--accent); font-size: 17px; }
+.sheet-repeat { font-size: 15px; font-weight: 650; color: var(--ink-2); margin-left: 4px; }
 .sheet-chord { font-weight: 750; color: var(--accent); font-size: 16px; min-height: 22px; padding-right: 6px; }
 
 /* Diagram toggle */
