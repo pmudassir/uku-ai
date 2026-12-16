@@ -4,6 +4,8 @@ import { ChordDiagram } from '../components/ChordDiagram';
 import { ChevronIcon } from '../components/Icons';
 import { chordsInSheet, parseSheetLine } from '../music/chordSheet';
 import { getChord } from '../music/chords';
+import { getPattern } from '../music/strumPatterns';
+import { StrummingVisualizer } from '../components/StrummingVisualizer';
 import { MyLyricsPanel } from '../panels/MyLyricsPanel';
 import { useProgress } from '../progress/store';
 import { PageHead, useTrackActivity } from './common';
@@ -46,6 +48,9 @@ export function SongScreen() {
   if (!song) return <NotFound />;
   const chords = chordsInSheet(song.lines);
   const [a, b] = song.drill;
+  const pattern = song.strumId ? getPattern(song.strumId) : undefined;
+  // Learners start at ~70% of the record's tempo, rounded to the metronome's 5 BPM steps.
+  const slowBpm = Math.round((song.bpm * 0.7) / 5) * 5;
   const hasLyrics = song.lines.some((l) => !l.startsWith('# ') && !isChordOnly(l));
 
   return (
@@ -72,7 +77,32 @@ export function SongScreen() {
             );
           })}
         </div>
-        <p className="small muted" style={{ marginTop: 12 }}>Strum: {song.strum}.</p>
+      </section>
+
+      <section className="section panel stack">
+        <h2>How to learn it</h2>
+        <ol className="learn-steps">
+          <li>
+            <b>Learn the chords.</b> Tap any chord above to practise it. The mic tells you which notes ring.
+          </li>
+          <li>
+            <b>Smooth the hardest change: {a} → {b}.</b> Switch back and forth until it doesn’t break your rhythm.
+            <Link className="btn" style={{ marginTop: 8 }} to={`/practice/switch?from=${a}&to=${b}`}>Practise {a} → {b}</Link>
+          </li>
+          <li>
+            <b>Strum.</b> Start with one down-strum per chord. When that feels easy, use the song’s pattern: {song.strum}.
+            {pattern && (
+              <div className="stack" style={{ '--gap': '8px', marginTop: 8 } as React.CSSProperties}>
+                <StrummingVisualizer pattern={pattern} bars={1} />
+                <Link className="btn" to={`/practice/strum?pattern=${pattern.id}`}>Practise the {pattern.name.toLowerCase()}</Link>
+              </div>
+            )}
+          </li>
+          <li>
+            <b>Play it slowly.</b> Start around {slowBpm} BPM (the record is about {song.bpm}). Play one section without singing, then add the words.
+            {song.capo > 0 && ` Want to play along with the record? Put a capo on fret ${song.capo}.`}
+          </li>
+        </ol>
       </section>
 
       <section className="section">
@@ -118,12 +148,6 @@ export function SongScreen() {
         </section>
       )}
 
-      <section className="section panel stack">
-        <h3>Get the changes smooth first</h3>
-        <p className="muted">The trickiest change here is {a} → {b}. A few minutes of switching practice makes the whole song easier.</p>
-        <Link className="btn primary" to={`/practice/switch?from=${a}&to=${b}`}>Practise {a} → {b}</Link>
-        <p className="small muted">Live play-along with the song is coming in the next phase.</p>
-      </section>
     </div>
   );
 }

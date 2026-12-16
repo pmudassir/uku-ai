@@ -105,6 +105,7 @@ describe('chord sheet', () => {
 
 import { SONGS } from '../src/content/songs';
 import { getChord } from '../src/music/chords';
+import { getPattern } from '../src/music/strumPatterns';
 
 describe('song library', () => {
   it('has unique ids and only chords the app can teach and hear', () => {
@@ -115,6 +116,12 @@ describe('song library', () => {
       for (const c of [...chords, ...s.drill]) expect(getChord(c), `${s.id}: ${c}`).toBeDefined();
       for (const c of s.drill) expect(chords, `${s.id} drill`).toContain(c);
     }
+  });
+  it('lists songs easiest first and only uses real strum patterns', () => {
+    const rank = { 'Very easy': 0, Easy: 1, Medium: 2 } as const;
+    const ranks = SONGS.map((s) => rank[s.difficulty]);
+    expect(ranks).toEqual([...ranks].sort((x, y) => x - y));
+    for (const s of SONGS) if (s.strumId) expect(getPattern(s.strumId), s.id).toBeDefined();
   });
   it('ships Perfect in G shapes with a capo-1 note', () => {
     const perfect = SONGS.find((s) => s.id === 'perfect')!;
